@@ -1,0 +1,6 @@
+{
+  "name": "กูกูเก้า้กาโง่ - SMART VIDEO",
+  "description": "แอปวิดีโอสั้นแนวตั้ง SMART VIDEO (กูกูเก้า้กาโง่) รองรับ WebXR, ค้นหา, อัปโหลด, ความคิดเห็น และระบบ Admin บน Firebase",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": []
+}

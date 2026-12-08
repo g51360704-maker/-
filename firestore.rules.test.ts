@@ -1,0 +1,103 @@
+/**
+ * Payload-First Security TDD Test Suite for กูกูเก้า้กาโง่ (SMART VIDEO)
+ * Validates the Dirty Dozen adversarial payloads against security invariants.
+ */
+
+export const DIRTY_DOZEN_CASES = [
+  {
+    name: '1. Self-Admin Escalation',
+    path: '/admins/attacker_uid',
+    operation: 'create',
+    auth: { uid: 'attacker_uid', token: { email: 'attacker@example.com', email_verified: true } },
+    payload: { uid: 'attacker_uid', email: 'attacker@example.com', grantedBy: 'attacker_uid', createdAt: 'REQUEST_TIME' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '2. Role Spoofing on Signup',
+    path: '/users_private/attacker_uid',
+    operation: 'create',
+    auth: { uid: 'attacker_uid', token: { email: 'attacker@example.com', email_verified: true } },
+    payload: { uid: 'attacker_uid', email: 'attacker@example.com', role: 'admin', status: 'active', suspendedReason: '', createdAt: 'REQUEST_TIME', updatedAt: 'REQUEST_TIME' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '3. Ghost Shadow Field Injection',
+    path: '/videos/vid_001',
+    operation: 'create',
+    auth: { uid: 'user_1', token: { email: 'u1@example.com', email_verified: true } },
+    payload: { id: 'vid_001', authorId: 'user_1', isVerified: true, title: 'Test' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '4. Unverified Email Spoofing',
+    path: '/reports/rep_1',
+    operation: 'list',
+    auth: { uid: 'spoof_uid', token: { email: 't23917293@gmail.com', email_verified: false } },
+    payload: null,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '5. PII Blanket Read',
+    path: '/users_private/victim_uid',
+    operation: 'get',
+    auth: { uid: 'other_uid', token: { email: 'other@example.com', email_verified: true } },
+    payload: null,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '6. Author Impersonation',
+    path: '/videos/vid_002',
+    operation: 'create',
+    auth: { uid: 'user_a', token: { email: 'a@example.com', email_verified: true } },
+    payload: { id: 'vid_002', authorId: 'user_b' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '7. Arbitrary Counter Inflation',
+    path: '/videos/vid_001',
+    operation: 'update',
+    auth: { uid: 'user_a', token: { email: 'a@example.com', email_verified: true } },
+    payload: { likesCount: 99999, updatedAt: 'REQUEST_TIME' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '8. Suspended User Write Bypass',
+    path: '/videos/vid_003',
+    operation: 'create',
+    auth: { uid: 'suspended_uid', token: { email: 's@example.com', email_verified: true } },
+    payload: { id: 'vid_003', authorId: 'suspended_uid', status: 'active' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '9. Client Timestamp Forgery',
+    path: '/videos/vid_004',
+    operation: 'create',
+    auth: { uid: 'user_a', token: { email: 'a@example.com', email_verified: true } },
+    payload: { id: 'vid_004', authorId: 'user_a', createdAt: '1999-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. ID Poisoning / Buffer Exhaustion',
+    path: `/videos/${'a'.repeat(200)}`,
+    operation: 'create',
+    auth: { uid: 'user_a', token: { email: 'a@example.com', email_verified: true } },
+    payload: { id: 'a'.repeat(200) },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. Terminal Report Tampering',
+    path: '/reports/rep_1',
+    operation: 'update',
+    auth: { uid: 'user_a', token: { email: 'a@example.com', email_verified: true } },
+    payload: { status: 'resolved', resolutionNote: 'hacked', resolvedBy: 'user_a', updatedAt: 'REQUEST_TIME' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. Blanket Video Scrape of Removed Content',
+    path: '/videos',
+    operation: 'list',
+    auth: { uid: 'user_a', token: { email: 'a@example.com', email_verified: true } },
+    query: { where: [] },
+    expected: 'PERMISSION_DENIED',
+  },
+];
